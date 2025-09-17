@@ -3,14 +3,9 @@ import streamlit as st
 import re
 import io
 
-# --- ETAPA 1: Simulação do Arquivo CSV ---
-# Para esta demonstração, vamos criar um CSV em memória.
-# Na implementação real, o robô leria um arquivo do disco, por exemplo:
-# df_bruto = pd.read_csv('dados_vendas.csv')
-
 df_bruto = pd.read_csv('clientes_irregular.csv', sep=';')
 
-# --- ETAPA 2: Robô de Limpeza e Padronização dos Dados ---
+# Robô de Limpeza e Padronização dos Dados ---
 
 def padronizar_origem(origem):
     """
@@ -30,7 +25,6 @@ def padronizar_origem(origem):
     texto = re.sub(r'([a-z])([A-Z])', r'\1 \2', texto)
     
     # 4. Padronizações específicas para origens conhecidas
-    # WhatsApp - normaliza várias variações
     if texto in ['wpp', 'whatsapp', 'whats app', 'whats', 'wp']:
         return 'WhatsApp'
     
@@ -71,7 +65,7 @@ def padronizar_origem(origem):
         
     return texto
 
-# --- ATUALIZAÇÃO NO ROBÔ DE LIMPEZA ---
+# --- ROBÔ DE LIMPEZA ---
 def rodar_robo_limpeza(df_bruto):
     """
     Versão atualizada do robô que agora usa a função de padronização inteligente
@@ -79,7 +73,7 @@ def rodar_robo_limpeza(df_bruto):
     """
     df = df_bruto.copy()
 
-    # 0. Primeiro, vamos mapear os nomes das colunas para nomes padronizados
+    # 0. mapear os nomes das colunas para nomes padronizados
     mapeamento_colunas = {
         'nome': 'Nome',
         'telefone': 'Telefone',
@@ -116,8 +110,7 @@ def rodar_robo_limpeza(df_bruto):
     if dados_faltantes > 0:
         print(f"⚠️  Encontrados {dados_faltantes} registros com data/hora faltante")
         
-        # Estratégia: Preencher com a data mais antiga do dataset
-        # (assumindo que são leads antigos sem data registrada corretamente)
+        # Preencher com a data mais antiga do dataset
         primeira_data_valida = df['Data/Hora'].min()
         if pd.notna(primeira_data_valida):
             df['Data/Hora'] = df['Data/Hora'].fillna(primeira_data_valida)
@@ -147,14 +140,12 @@ def rodar_robo_limpeza(df_bruto):
                      .str.strip()
                      .astype(float))
     
-    # === AQUI ESTÁ A MUDANÇA ===
-    # Em vez de um .replace() com valores fixos, usamos .apply() para
-    # executar nossa função inteligente em cada linha da coluna 'Origem'.
+    # executar a função em cada linha da coluna 'Origem'.
     df['Origem'] = df['Origem'].apply(padronizar_origem)
     
     return df
 
-# --- ETAPA 3: Dashboard de Análise com Streamlit ---
+# --- Dashboard de Análise com Streamlit ---
 
 def criar_dashboard(df):
     """
